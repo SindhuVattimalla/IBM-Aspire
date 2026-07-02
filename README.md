@@ -1,6 +1,6 @@
-# 🌱 Disha — AI Career Counselor for Rural Youth
+#Aspire-Empowering Rural Youth Through AI
+ Aspire means to have a strong desire or ambition to achieve something important.
 
-**"दिशा" (Disha) means Direction in Hindi.**
 
 An AI-powered career guidance platform built for rural youth in India who lack access to structured career counseling. Powered by **IBM Granite** (via **IBM Cloud Lite / watsonx.ai**) and accessible on basic smartphones.
 
@@ -15,7 +15,7 @@ Rural youth in India face:
 - **Language barriers** — guidance available only in English
 - **Connectivity challenges** — limited data, basic smartphones
 
-## 💡 Solution: Disha AI
+## 💡 Solution: Aspire
 
 | Feature | Description |
 |---------|-------------|
@@ -109,7 +109,7 @@ python -m http.server 3000
 ## 📁 Project Structure
 
 ```
-disha-ai-career-counselor/
+Aspire/
 ├── README.md                     # This file
 ├── frontend/
 │   └── index.html                # Complete single-page app
@@ -139,7 +139,7 @@ disha-ai-career-counselor/
 |--------|-------|
 | Target beneficiaries | Rural youth aged 15-35 |
 | States covered | Pan-India (schemes are national) |
-| Languages | English + Hindi (bilingual) |
+| Languages | English |
 | Device requirement | Basic Android, 2G connectivity |
 | Cost to user | **Zero** — uses IBM Cloud Lite (free tier) |
 
