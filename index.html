@@ -1,0 +1,1226 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Aspire-Empowering Rural Youth Through AI</title>
+<style>
+  /* ── Reset & Base ──────────────────────────────────────────────────── */
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    --bg:       #ffffff;
+    --surface:  #f7f8fa;
+    --border:   #e5e7eb;
+    --text:     #1f2328;
+    --muted:    #57606a;
+    --accent:   #1a6b3c;   /* deep green — growth / nature */
+    --accent2:  #e07b39;   /* warm orange — energy / India */
+    --danger:   #c0392b;
+    --radius:   10px;
+    --shadow:   0 1px 4px rgba(0,0,0,.08);
+  }
+  html { font-size: 15px; }
+  body {
+    font-family: -apple-system, "Segoe UI", system-ui, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.6;
+    min-height: 100vh;
+  }
+  a { color: var(--accent); }
+
+  /* ── App shell ──────────────────────────────────────────────────────── */
+  body { display: flex; flex-direction: column; min-height: 100vh; }
+
+  .app-shell {
+    display: flex;
+    flex: 1;
+    min-height: 0;
+  }
+
+  /* ── Sidebar nav ────────────────────────────────────────────────────── */
+  .sidebar {
+    width: 210px;
+    flex-shrink: 0;
+    background: var(--surface);
+    border-right: 1px solid var(--border);
+    display: flex;
+    flex-direction: column;
+    padding: 16px 0;
+    position: sticky;
+    top: 0;
+    height: calc(100vh - 70px); /* below header */
+    overflow-y: auto;
+  }
+
+  .sidebar-label {
+    font-size: .68rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: .7px;
+    color: var(--muted);
+    padding: 0 20px 8px;
+    margin-top: 8px;
+  }
+
+  .tab-btn {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    width: 100%;
+    background: none;
+    border: none;
+    border-left: 3px solid transparent;
+    padding: 11px 20px;
+    font-size: .9rem;
+    font-weight: 500;
+    cursor: pointer;
+    color: var(--muted);
+    text-align: left;
+    transition: background .12s, color .12s, border-color .12s;
+  }
+  .tab-btn:hover {
+    background: #eef2ef;
+    color: var(--text);
+  }
+  .tab-btn.active {
+    background: #e8f5ee;
+    color: var(--accent);
+    border-left-color: var(--accent);
+    font-weight: 600;
+  }
+
+  /* ── Main content area ──────────────────────────────────────────────── */
+  .main-content {
+    flex: 1;
+    min-width: 0;
+    padding: 28px 32px 48px;
+    overflow-y: auto;
+  }
+
+  /* ── Header ────────────────────────────────────────────────────────── */
+  header {
+    background: var(--accent);
+    color: #fff;
+    padding: 14px 24px;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+  }
+  .logo-circle {
+    width: 42px; height: 42px;
+    border-radius: 50%;
+    background: #fff;
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0;
+  }
+  .logo-circle svg { width: 24px; height: 24px; }
+  header h1 { font-size: 1.3rem; font-weight: 700; letter-spacing: -.3px; }
+  header p  { font-size: .78rem; opacity: .88; }
+  .ibm-badge {
+    margin-left: auto;
+    background: rgba(255,255,255,.18);
+    border: 1px solid rgba(255,255,255,.4);
+    border-radius: 6px;
+    padding: 4px 10px;
+    font-size: .72rem;
+    white-space: nowrap;
+    text-align: center;
+    line-height: 1.4;
+  }
+
+  /* ── Panels ────────────────────────────────────────────────────────── */
+  .panel { display: none; }
+  .panel.active { display: block; }
+
+  /* ── Mobile: collapse sidebar to bottom bar ─────────────────────────── */
+  @media (max-width: 680px) {
+    .app-shell { flex-direction: column; }
+    .sidebar {
+      width: 100%;
+      height: auto;
+      flex-direction: row;
+      overflow-x: auto;
+      overflow-y: hidden;
+      padding: 0;
+      border-right: none;
+      border-bottom: 2px solid var(--border);
+      position: static;
+    }
+    .sidebar-label { display: none; }
+    .tab-btn {
+      border-left: none;
+      border-bottom: 3px solid transparent;
+      padding: 11px 14px;
+      white-space: nowrap;
+      font-size: .82rem;
+    }
+    .tab-btn.active {
+      border-left-color: transparent;
+      border-bottom-color: var(--accent);
+    }
+    .main-content { padding: 18px 16px 40px; }
+  }
+
+  /* ── Section cards ─────────────────────────────────────────────────── */
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 18px 20px;
+    margin-bottom: 14px;
+  }
+  .card h3 { font-size: 1rem; margin-bottom: 6px; }
+  .card p  { font-size: .88rem; color: var(--muted); }
+
+  /* ── Profile form ──────────────────────────────────────────────────── */
+  .profile-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    margin-bottom: 16px;
+  }
+  @media (max-width: 520px) { .profile-grid { grid-template-columns: 1fr; } }
+  label { display: block; font-size: .82rem; font-weight: 600; margin-bottom: 4px; color: var(--muted); }
+  input[type=text], input[type=number], select, textarea {
+    width: 100%;
+    padding: 9px 12px;
+    border: 1px solid var(--border);
+    border-radius: 7px;
+    font-size: .9rem;
+    background: var(--bg);
+    color: var(--text);
+    outline: none;
+    transition: border-color .15s;
+  }
+  input:focus, select:focus, textarea:focus { border-color: var(--accent); }
+  textarea { resize: vertical; min-height: 48px; }
+
+  /* ── Buttons ───────────────────────────────────────────────────────── */
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 10px 20px;
+    border: none;
+    border-radius: 7px;
+    font-size: .9rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: opacity .15s;
+  }
+  .btn:hover { opacity: .87; }
+  .btn:disabled { opacity: .45; cursor: not-allowed; }
+  .btn-primary { background: var(--accent); color: #fff; }
+  .btn-secondary { background: var(--surface); border: 1px solid var(--border); color: var(--text); }
+  .btn-orange  { background: var(--accent2); color: #fff; }
+
+  /* ── Chat ──────────────────────────────────────────────────────────── */
+  #chat-window {
+    height: 400px;
+    overflow-y: auto;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 16px;
+    background: var(--bg);
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    margin-bottom: 12px;
+  }
+  .msg { display: flex; gap: 10px; align-items: flex-start; max-width: 92%; }
+  .msg.user  { flex-direction: row-reverse; margin-left: auto; }
+  .msg-avatar {
+    width: 34px; height: 34px; border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: .75rem; font-weight: 700; flex-shrink: 0;
+  }
+  .msg.user  .msg-avatar { background: var(--accent2); color: #fff; }
+  .msg.disha .msg-avatar { background: var(--accent);  color: #fff; }
+  .msg-bubble {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 10px 14px;
+    font-size: .88rem;
+    line-height: 1.55;
+    white-space: pre-wrap;
+  }
+  .msg.user .msg-bubble { background: #e8f5ee; border-color: #b6d9c5; }
+  .msg.disha .msg-bubble { background: #fff; }
+
+  .chat-input-row {
+    display: flex;
+    gap: 8px;
+  }
+  #chat-input {
+    flex: 1;
+    padding: 10px 14px;
+    border: 1px solid var(--border);
+    border-radius: 7px;
+    font-size: .9rem;
+    resize: none;
+    height: 48px;
+    min-height: 48px;
+  }
+
+  /* typing indicator */
+  .typing-indicator {
+    display: flex; align-items: center; gap: 4px; padding: 8px 0;
+  }
+  .typing-dot {
+    width: 7px; height: 7px; border-radius: 50%;
+    background: var(--accent);
+    animation: bounce .9s infinite;
+  }
+  .typing-dot:nth-child(2) { animation-delay: .15s; }
+  .typing-dot:nth-child(3) { animation-delay: .3s; }
+  @keyframes bounce {
+    0%, 80%, 100% { transform: translateY(0); }
+    40%           { transform: translateY(-7px); }
+  }
+
+  /* ── Assessment ────────────────────────────────────────────────────── */
+  .q-block { margin-bottom: 20px; }
+  .q-block h4 { font-size: .93rem; margin-bottom: 10px; }
+  .option-list { display: flex; flex-direction: column; gap: 8px; }
+  .option-label {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 7px;
+    padding: 10px 14px;
+    cursor: pointer;
+    font-size: .88rem;
+    transition: border-color .15s, background .15s;
+  }
+  .option-label:hover { border-color: var(--accent); background: #f0f9f4; }
+  .option-label input[type=radio] { margin-top: 2px; accent-color: var(--accent); }
+
+  /* ── Results ───────────────────────────────────────────────────────── */
+  .field-chips { display: flex; flex-wrap: wrap; gap: 8px; margin: 10px 0 16px; }
+  .chip {
+    background: #e8f5ee;
+    border: 1px solid #b6d9c5;
+    color: var(--accent);
+    border-radius: 20px;
+    padding: 4px 14px;
+    font-size: .82rem;
+    font-weight: 600;
+  }
+  .chip.orange { background: #fef0e6; border-color: #f5c49a; color: var(--accent2); }
+
+  /* ── Scheme / Course / Career cards ────────────────────────────────── */
+  .item-card {
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 14px 16px;
+    margin-bottom: 12px;
+    background: var(--bg);
+  }
+  .item-card h4 { font-size: .95rem; font-weight: 700; margin-bottom: 4px; color: var(--accent); }
+  .item-card .meta { font-size: .78rem; color: var(--muted); margin-bottom: 6px; }
+  .item-card p  { font-size: .85rem; line-height: 1.55; margin-bottom: 4px; }
+  .item-card a  { font-size: .82rem; }
+  .tag-row { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 6px; }
+  .tag {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    padding: 2px 8px;
+    font-size: .73rem;
+    color: var(--muted);
+  }
+
+  /* ── AI summary box ────────────────────────────────────────────────── */
+  .ai-summary {
+    background: #f0f9f4;
+    border: 1px solid #b6d9c5;
+    border-left: 4px solid var(--accent);
+    border-radius: var(--radius);
+    padding: 14px 18px;
+    font-size: .9rem;
+    line-height: 1.6;
+    white-space: pre-wrap;
+    margin-bottom: 20px;
+  }
+  .ai-summary-label {
+    font-size: .75rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: .5px;
+    color: var(--accent);
+    margin-bottom: 8px;
+  }
+
+  /* ── Status / error ────────────────────────────────────────────────── */
+  .status-msg {
+    padding: 10px 14px;
+    border-radius: 7px;
+    font-size: .85rem;
+    margin-bottom: 12px;
+  }
+  .status-msg.error { background: #fdecea; border: 1px solid #f5c6c2; color: var(--danger); }
+  .status-msg.info  { background: #e8f5ee; border: 1px solid #b6d9c5; color: var(--accent); }
+
+  /* ── Home hero ─────────────────────────────────────────────────────── */
+  .hero {
+    background: linear-gradient(135deg, var(--accent) 0%, #2e8b57 100%);
+    color: #fff;
+    border-radius: var(--radius);
+    padding: 28px 24px;
+    margin-bottom: 20px;
+    text-align: center;
+  }
+  .hero h2 { font-size: 1.5rem; margin-bottom: 8px; }
+  .hero p  { opacity: .9; font-size: .92rem; margin-bottom: 16px; }
+  .feature-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+    gap: 12px;
+    margin-top: 16px;
+  }
+  .feature-item {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 14px;
+    text-align: center;
+  }
+  .feature-icon { font-size: 1.7rem; margin-bottom: 6px; }
+  .feature-item h4 { font-size: .88rem; margin-bottom: 4px; }
+  .feature-item p { font-size: .78rem; color: var(--muted); }
+
+  /* ── Separator ─────────────────────────────────────────────────────── */
+  .section-title {
+    font-size: 1.05rem;
+    font-weight: 700;
+    color: var(--text);
+    margin-bottom: 12px;
+    padding-bottom: 8px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  /* ── Loading spinner ───────────────────────────────────────────────── */
+  .spinner {
+    display: inline-block;
+    width: 18px; height: 18px;
+    border: 2px solid rgba(255,255,255,.4);
+    border-top-color: #fff;
+    border-radius: 50%;
+    animation: spin .7s linear infinite;
+    vertical-align: middle;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  /* ── Footer ────────────────────────────────────────────────────────── */
+  footer {
+    border-top: 1px solid var(--border);
+    padding: 16px 0 0;
+    text-align: center;
+    font-size: .72rem;
+    color: var(--muted);
+    margin-top: 28px;
+  }
+
+  /* ── Mobile tweaks ─────────────────────────────────────────────────── */
+  @media (max-width: 480px) {
+    header h1 { font-size: 1.1rem; }
+    .ibm-badge { display: none; }
+    #chat-window { height: 300px; }
+  }
+</style>
+</head>
+<body>
+
+<!-- ── HEADER ──────────────────────────────────────────────────────────── -->
+<header>
+  <div class="logo-circle">
+    <svg viewBox="0 0 24 24" fill="none" stroke="#1a6b3c" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <circle cx="12" cy="12" r="10"/>
+      <line x1="12" y1="8" x2="12" y2="12"/>
+      <line x1="12" y1="16" x2="12.01" y2="16"/>
+    </svg>
+  </div>
+  <div>
+    <h1>Aspire</h1>
+    <p>Empowering Rural Youth Through AI</p>
+  </div>
+  <div class="ibm-badge">Powered by<br><strong>IBM Granite</strong><br>watsonx.ai</div>
+</header>
+
+<div class="app-shell">
+
+<!-- ── SIDEBAR NAV ──────────────────────────────────────────────────────── -->
+<nav class="sidebar" role="navigation" aria-label="Main navigation">
+  <span class="sidebar-label">Menu</span>
+  <button class="tab-btn active" data-tab="home"    role="tab">🏠 Home</button>
+  <button class="tab-btn"        data-tab="profile" role="tab">👤 My Profile</button>
+  <button class="tab-btn"        data-tab="chat"    role="tab">💬 Ask Aspire</button>
+  <button class="tab-btn"        data-tab="assess"  role="tab">📋 Assessment</button>
+  <span class="sidebar-label">Explore</span>
+  <button class="tab-btn"        data-tab="schemes" role="tab">🏛️ Schemes</button>
+  <button class="tab-btn"        data-tab="courses" role="tab">📚 Courses</button>
+  <button class="tab-btn"        data-tab="careers" role="tab">💼 Careers</button>
+</nav>
+
+<!-- ── MAIN CONTENT ─────────────────────────────────────────────────────── -->
+<div class="main-content">
+
+<!-- ═══════════════════════════════ HOME ════════════════════════════════ -->
+<section class="panel active" id="tab-home">
+  <div class="hero">
+    <h2>Find Your Path with Aspire AI</h2>
+    <p>Aspire guides you to the right career using AI — free, simple, and always available.</p>
+    <button class="btn btn-orange" onclick="switchTab('assess')">Start Interest Assessment →</button>
+  </div>
+
+</section>
+
+<!-- ═══════════════════════════════ PROFILE ══════════════════════════════ -->
+<section class="panel" id="tab-profile">
+  <p class="section-title">My Profile</p>
+  <p style="font-size:.85rem;color:var(--muted);margin-bottom:16px;">
+    This information helps Aspire give you personalised career advice.
+  </p>
+
+  <div class="profile-grid">
+    <div>
+      <label for="p-name">Full Name</label>
+      <input type="text" id="p-name" placeholder="e.g. Ravi Kumar" />
+    </div>
+    <div>
+      <label for="p-age">Age</label>
+      <input type="number" id="p-age" min="10" max="60" placeholder="e.g. 20" />
+    </div>
+    <div>
+      <label for="p-state">State</label>
+      <select id="p-state">
+        <option value="">Select your state</option>
+        <option>Andhra Pradesh</option><option>Arunachal Pradesh</option>
+        <option>Assam</option><option>Bihar</option><option>Chhattisgarh</option>
+        <option>Goa</option><option>Gujarat</option><option>Haryana</option>
+        <option>Himachal Pradesh</option><option>Jharkhand</option>
+        <option>Karnataka</option><option>Kerala</option>
+        <option>Madhya Pradesh</option><option>Maharashtra</option>
+        <option>Manipur</option><option>Meghalaya</option>
+        <option>Mizoram</option><option>Nagaland</option>
+        <option>Odisha</option><option>Punjab</option>
+        <option>Rajasthan</option><option>Sikkim</option>
+        <option>Tamil Nadu</option><option>Telangana</option>
+        <option>Tripura</option><option>Uttar Pradesh</option>
+        <option>Uttarakhand</option><option>West Bengal</option>
+      </select>
+    </div>
+    <div>
+      <label for="p-qual">Highest Qualification</label>
+      <select id="p-qual">
+        <option value="">Select qualification</option>
+        <option value="Below 8th">Below 8th</option>
+        <option value="8th pass">8th Pass</option>
+        <option value="10th pass">10th Pass</option>
+        <option value="12th pass">12th Pass</option>
+        <option value="ITI/Diploma">ITI / Diploma</option>
+        <option value="Graduate">Graduate</option>
+        <option value="Post-graduate">Post-Graduate</option>
+      </select>
+    </div>
+  </div>
+
+  <div style="margin-bottom:16px;">
+    <label for="p-interests">Interests (comma-separated)</label>
+    <input type="text" id="p-interests"
+      placeholder="e.g. computers, farming, teaching, healthcare" />
+  </div>
+
+  <div style="margin-bottom:16px;">
+    <label for="p-goal">Career Goal (optional)</label>
+    <textarea id="p-goal" rows="2"
+      placeholder="e.g. I want to start my own business in my village"></textarea>
+  </div>
+
+  <button class="btn btn-primary" onclick="saveProfile()">
+    Save Profile
+  </button>
+  <span id="profile-saved" style="margin-left:12px;font-size:.82rem;color:var(--accent);display:none;">
+    ✓ Saved!
+  </span>
+</section>
+
+<!-- ═══════════════════════════════ CHAT ════════════════════════════════ -->
+<section class="panel" id="tab-chat">
+  <p class="section-title">Ask Aspire</p>
+  <p style="font-size:.85rem;color:var(--muted);margin-bottom:14px;">
+    Ask any question about careers, courses, schemes, or jobs in simple language.
+  </p>
+
+  <div id="chat-window">
+    <div class="msg disha">
+      <div class="msg-avatar">AI</div>
+      <div class="msg-bubble">Hello! 👋 I am Aspire, your AI career counselor.
+
+I can help you with:
+• Choosing the right career based on your interests
+• Finding FREE government training schemes
+• Discovering online courses you can study on your phone
+• Understanding job opportunities near you
+
+What would you like to know today?</div>
+    </div>
+  </div>
+
+  <div class="chat-input-row">
+    <textarea id="chat-input" placeholder="Type your question here..."
+      onkeydown="handleChatKey(event)"></textarea>
+    <button class="btn btn-primary" id="chat-send-btn" onclick="sendChat()">Send</button>
+  </div>
+
+  <div style="margin-top:10px;">
+    <p style="font-size:.78rem;color:var(--muted);margin-bottom:6px;">Quick questions:</p>
+    <div style="display:flex;flex-wrap:wrap;gap:6px;">
+      <button class="btn btn-secondary" style="font-size:.78rem;padding:5px 10px;"
+        onclick="quickAsk('What career is best for someone who loves farming?')">🌾 Agriculture careers</button>
+      <button class="btn btn-secondary" style="font-size:.78rem;padding:5px 10px;"
+        onclick="quickAsk('How can I get free IT training under a government scheme?')">💻 Free IT training</button>
+      <button class="btn btn-secondary" style="font-size:.78rem;padding:5px 10px;"
+        onclick="quickAsk('What is PMKVY and how do I apply?')">🏛️ What is PMKVY?</button>
+      <button class="btn btn-secondary" style="font-size:.78rem;padding:5px 10px;"
+        onclick="quickAsk('I passed 10th class. What are my best career options?')">📖 After 10th class</button>
+      <button class="btn btn-secondary" style="font-size:.78rem;padding:5px 10px;"
+        onclick="quickAsk('How to start a small business in my village?')">🏪 Start a business</button>
+    </div>
+  </div>
+
+  <div id="chat-context-panel" style="display:none;margin-top:16px;">
+    <p class="section-title" style="font-size:.88rem;">Related Information</p>
+    <div id="chat-schemes-out"></div>
+    <div id="chat-courses-out"></div>
+  </div>
+</section>
+
+<!-- ═══════════════════════════════ ASSESSMENT ═══════════════════════════ -->
+<section class="panel" id="tab-assess">
+  <p class="section-title">Career Interest Assessment</p>
+  <p style="font-size:.85rem;color:var(--muted);margin-bottom:18px;">
+    Answer 4 simple questions to discover which career fields match your personality and interests.
+  </p>
+
+  <!-- Questions will be injected here -->
+  <div id="assess-questions">
+    <div class="status-msg info">Loading questions...</div>
+  </div>
+
+  <div id="assess-actions" style="display:none;margin-top:4px;">
+    <button class="btn btn-primary" onclick="submitAssessment()">
+      Get My Career Matches →
+    </button>
+  </div>
+
+  <!-- Results section -->
+  <div id="assess-results" style="display:none;margin-top:24px;">
+    <div class="ai-summary">
+      <div class="ai-summary-label">🤖 Aspire AI — Personalised Guidance</div>
+      <div id="assess-summary-text">Loading...</div>
+    </div>
+
+    <p class="section-title">Your Top Career Fields</p>
+    <div id="assess-fields" class="field-chips"></div>
+
+    <p class="section-title">Recommended Schemes</p>
+    <div id="assess-schemes"></div>
+
+    <p class="section-title">Recommended Courses</p>
+    <div id="assess-courses"></div>
+
+    <p class="section-title">Career Paths to Explore</p>
+    <div id="assess-careers"></div>
+  </div>
+</section>
+
+<!-- ═══════════════════════════════ SCHEMES ══════════════════════════════ -->
+<section class="panel" id="tab-schemes">
+  <p class="section-title">Government Skill Schemes</p>
+  <p style="font-size:.85rem;color:var(--muted);margin-bottom:14px;">
+    Free or subsidised government training programs. All are legitimate and nationally available.
+  </p>
+
+  <div style="display:flex;gap:8px;margin-bottom:16px;">
+    <input type="text" id="schemes-search" placeholder="Search schemes..."
+      style="flex:1;" oninput="searchSchemes()" />
+  </div>
+
+  <div id="schemes-list">
+    <div class="status-msg info">Loading schemes...</div>
+  </div>
+</section>
+
+<!-- ═══════════════════════════════ COURSES ══════════════════════════════ -->
+<section class="panel" id="tab-courses">
+  <p class="section-title">Free &amp; Low-Cost Online Courses</p>
+  <p style="font-size:.85rem;color:var(--muted);margin-bottom:14px;">
+    Courses accessible on basic smartphones. Many are free with government or Google certification.
+  </p>
+
+  <div style="display:flex;gap:8px;margin-bottom:16px;">
+    <input type="text" id="courses-search" placeholder="Search courses..."
+      style="flex:1;" oninput="searchCourses()" />
+  </div>
+
+  <div id="courses-list">
+    <div class="status-msg info">Loading courses...</div>
+  </div>
+</section>
+
+<!-- ═══════════════════════════════ CAREERS ══════════════════════════════ -->
+<section class="panel" id="tab-careers">
+  <p class="section-title">Career Paths</p>
+  <p style="font-size:.85rem;color:var(--muted);margin-bottom:14px;">
+    10 career fields suited to rural youth — with salary ranges, entry requirements, and local job opportunities.
+  </p>
+
+  <div id="careers-list">
+    <div class="status-msg info">Loading career paths...</div>
+  </div>
+</section>
+
+</div><!-- .main-content -->
+</div><!-- .app-shell -->
+
+<footer>
+  <p>Aspire — Empowering Rural Youth Through AI &nbsp;·&nbsp; Powered by IBM Granite (watsonx.ai)</p>
+  <p style="margin-top:4px;">IBM Cloud Lite Plan · Open Source · Free to Use</p>
+</footer>
+
+<!-- ════════════════════════════ JAVASCRIPT ══════════════════════════════ -->
+<script>
+  /* ── Config ──────────────────────────────────────────────────────────── */
+  const API_BASE = 'http://localhost:5000';   // Change to your backend URL
+
+  /* ── State ───────────────────────────────────────────────────────────── */
+  let userProfile  = {};
+  let chatHistory  = [];
+  let assessData   = { questions: [], answers: {} };
+  let allSchemes   = [];
+  let allCourses   = [];
+  let allCareers   = [];
+
+  /* ── Tab switching ───────────────────────────────────────────────────── */
+  function switchTab(tabId) {
+    document.querySelectorAll('.tab-btn').forEach(b => {
+      b.classList.toggle('active', b.dataset.tab === tabId);
+    });
+    document.querySelectorAll('.panel').forEach(p => {
+      p.classList.toggle('active', p.id === 'tab-' + tabId);
+    });
+    if (tabId === 'schemes' && allSchemes.length === 0) loadSchemes();
+    if (tabId === 'courses' && allCourses.length === 0) loadCourses();
+    if (tabId === 'careers' && allCareers.length === 0) loadCareers();
+    if (tabId === 'assess'  && assessData.questions.length === 0) loadAssessment();
+  }
+
+  document.querySelectorAll('.tab-btn').forEach(btn => {
+    btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+  });
+
+  /* ── Profile ─────────────────────────────────────────────────────────── */
+  function saveProfile() {
+    userProfile = {
+      name:          document.getElementById('p-name').value.trim(),
+      age:           document.getElementById('p-age').value,
+      state:         document.getElementById('p-state').value,
+      qualification: document.getElementById('p-qual').value,
+      interests:     document.getElementById('p-interests').value
+                       .split(',').map(s => s.trim()).filter(Boolean),
+      goal:          document.getElementById('p-goal').value.trim(),
+    };
+    const s = document.getElementById('profile-saved');
+    s.style.display = 'inline';
+    setTimeout(() => { s.style.display = 'none'; }, 2500);
+  }
+
+  /* ── Chat ────────────────────────────────────────────────────────────── */
+  function handleChatKey(e) {
+    if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); sendChat(); }
+  }
+
+  function quickAsk(text) {
+    document.getElementById('chat-input').value = text;
+    switchTab('chat');
+    sendChat();
+  }
+
+  async function sendChat() {
+    const input = document.getElementById('chat-input');
+    const msg   = input.value.trim();
+    if (!msg) return;
+
+    input.value = '';
+    appendChatMsg('user', msg);
+
+    // Add typing indicator
+    const typingId = 'typing-' + Date.now();
+    appendTypingIndicator(typingId);
+
+    const btn = document.getElementById('chat-send-btn');
+    btn.disabled = true;
+
+    try {
+      const res = await fetch(API_BASE + '/api/chat', {
+        method:  'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body:    JSON.stringify({
+          message: msg,
+          profile: userProfile,
+          history: chatHistory,
+        }),
+      });
+
+      removeEl(typingId);
+
+      if (!res.ok) throw new Error('Server error ' + res.status);
+      const data = await res.json();
+
+      appendChatMsg('disha', data.response);
+      chatHistory.push({ role: 'user',      content: msg });
+      chatHistory.push({ role: 'assistant', content: data.response });
+      // Keep history manageable
+      if (chatHistory.length > 12) chatHistory = chatHistory.slice(-12);
+
+      // Show related context
+      if (data.schemes && data.schemes.length) {
+        renderContextItems('chat-schemes-out', '🏛️ Related Schemes', data.schemes, 'scheme');
+        document.getElementById('chat-context-panel').style.display = 'block';
+      }
+      if (data.courses && data.courses.length) {
+        renderContextItems('chat-courses-out', '📚 Related Courses', data.courses, 'course');
+        document.getElementById('chat-context-panel').style.display = 'block';
+      }
+    } catch (err) {
+      removeEl(typingId);
+      appendChatMsg('disha',
+        '⚠️ Unable to connect to the AI server.\n\n' +
+        'Please make sure the backend is running at ' + API_BASE + '\n\n' +
+        'Demo mode: Here is a tip — register at https://skillindiadigital.gov.in for free skill courses!'
+      );
+    } finally {
+      btn.disabled = false;
+    }
+  }
+
+  function appendChatMsg(role, text) {
+    const win = document.getElementById('chat-window');
+    const div = document.createElement('div');
+    div.className = 'msg ' + role;
+
+    const avatar  = document.createElement('div');
+    avatar.className = 'msg-avatar';
+    avatar.textContent = role === 'user' ? 'You' : 'AI';
+
+    const bubble  = document.createElement('div');
+    bubble.className = 'msg-bubble';
+    bubble.textContent = text;
+
+    div.appendChild(avatar);
+    div.appendChild(bubble);
+    win.appendChild(div);
+    win.scrollTop = win.scrollHeight;
+  }
+
+  function appendTypingIndicator(id) {
+    const win = document.getElementById('chat-window');
+    const div = document.createElement('div');
+    div.id = id;
+    div.className = 'msg disha';
+    div.innerHTML = `
+      <div class="msg-avatar">AI</div>
+      <div class="msg-bubble">
+        <div class="typing-indicator">
+          <div class="typing-dot"></div>
+          <div class="typing-dot"></div>
+          <div class="typing-dot"></div>
+        </div>
+      </div>`;
+    win.appendChild(div);
+    win.scrollTop = win.scrollHeight;
+  }
+
+  function removeEl(id) {
+    const el = document.getElementById(id);
+    if (el) el.remove();
+  }
+
+  function renderContextItems(containerId, title, items, type) {
+    const el = document.getElementById(containerId);
+    if (!el) return;
+    let html = `<p style="font-size:.8rem;font-weight:700;color:var(--muted);margin:8px 0 6px;">${title}</p>`;
+    items.slice(0, 2).forEach(item => {
+      if (type === 'scheme') {
+        html += `<div class="item-card" style="margin-bottom:8px;">
+          <h4 style="font-size:.85rem;">${item.name}</h4>
+          <p style="font-size:.78rem;">${item.description.substring(0,120)}...</p>
+          <a href="${item.how_to_apply.includes('http') ? item.how_to_apply.split(' ').pop() : '#'}"
+             target="_blank" rel="noopener" style="font-size:.75rem;">Apply →</a>
+        </div>`;
+      } else {
+        html += `<div class="item-card" style="margin-bottom:8px;">
+          <h4 style="font-size:.85rem;">${item.title}</h4>
+          <p style="font-size:.78rem;">${item.cost} · ${item.duration}</p>
+          <a href="${item.url}" target="_blank" rel="noopener" style="font-size:.75rem;">View Course →</a>
+        </div>`;
+      }
+    });
+    el.innerHTML = html;
+  }
+
+  /* ── Assessment ──────────────────────────────────────────────────────── */
+  async function loadAssessment() {
+    try {
+      const res  = await fetch(API_BASE + '/api/assessment/questions');
+      const data = await res.json();
+      assessData.questions = data.questions;
+      renderQuestions(data.questions);
+    } catch {
+      // Fallback: embedded questions if backend is offline
+      assessData.questions = FALLBACK_QUESTIONS;
+      renderQuestions(FALLBACK_QUESTIONS);
+    }
+  }
+
+  function renderQuestions(questions) {
+    const container = document.getElementById('assess-questions');
+    let html = '';
+    questions.forEach((q, i) => {
+      html += `<div class="q-block">
+        <h4>${i + 1}. ${q.question}</h4>
+        <div class="option-list">`;
+      Object.entries(q.options).forEach(([letter, text]) => {
+        html += `<label class="option-label">
+          <input type="radio" name="${q.id}" value="${letter}"
+            onchange="assessData.answers['${q.id}']='${letter}'; checkAllAnswered()" />
+          <span><strong>${letter}.</strong> ${text}</span>
+        </label>`;
+      });
+      html += `</div></div>`;
+    });
+    container.innerHTML = html;
+    document.getElementById('assess-actions').style.display = 'block';
+  }
+
+  function checkAllAnswered() {
+    const total = assessData.questions.length;
+    const answered = Object.keys(assessData.answers).length;
+    const btn = document.querySelector('#assess-actions button');
+    if (btn) btn.disabled = answered < total;
+  }
+
+  async function submitAssessment() {
+    if (Object.keys(assessData.answers).length < assessData.questions.length) {
+      alert('Please answer all questions before submitting.');
+      return;
+    }
+
+    const btn = document.querySelector('#assess-actions button');
+    btn.disabled = true;
+    btn.innerHTML = '<span class="spinner"></span> Analysing...';
+
+    try {
+      const res  = await fetch(API_BASE + '/api/assessment/submit', {
+        method:  'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body:    JSON.stringify({ answers: assessData.answers, profile: userProfile }),
+      });
+      const data = await res.json();
+      renderAssessmentResults(data);
+    } catch {
+      // Demo fallback
+      renderAssessmentResults({
+        top_fields: ['Information Technology', 'Agriculture & Agri-business'],
+        summary: 'Based on your answers, you show strong interest in practical, hands-on work. You would do well in IT-related fields or agriculture-based careers. Consider registering for PMKVY free training at your nearest skill centre. Your first step this week: visit https://skillindiadigital.gov.in to explore free courses.',
+        schemes: FALLBACK_SCHEMES.slice(0,3),
+        courses: FALLBACK_COURSES.slice(0,3),
+        careers: FALLBACK_CAREERS.slice(0,2),
+      });
+    } finally {
+      btn.disabled = false;
+      btn.innerHTML = 'Get My Career Matches →';
+    }
+  }
+
+  function renderAssessmentResults(data) {
+    document.getElementById('assess-results').style.display = 'block';
+    document.getElementById('assess-results').scrollIntoView({ behavior: 'smooth' });
+
+    // Summary
+    document.getElementById('assess-summary-text').textContent =
+      data.summary || 'Analysis complete. See your matches below.';
+
+    // Fields
+    const fields = data.top_fields || [];
+    document.getElementById('assess-fields').innerHTML =
+      fields.map((f, i) => `<span class="chip ${i > 0 ? 'orange' : ''}">${f}</span>`).join('');
+
+    // Schemes
+    renderCardList('assess-schemes', data.schemes || [], 'scheme');
+
+    // Courses
+    renderCardList('assess-courses', data.courses || [], 'course');
+
+    // Careers
+    renderCardList('assess-careers', data.careers || [], 'career');
+  }
+
+  /* ── Schemes ─────────────────────────────────────────────────────────── */
+  async function loadSchemes() {
+    try {
+      const res  = await fetch(API_BASE + '/api/schemes?q=skill+training');
+      const data = await res.json();
+      allSchemes = data.schemes;
+    } catch {
+      allSchemes = FALLBACK_SCHEMES;
+    }
+    renderCardList('schemes-list', allSchemes, 'scheme');
+  }
+
+  function searchSchemes() {
+    const q = document.getElementById('schemes-search').value.toLowerCase();
+    const filtered = allSchemes.filter(s =>
+      (s.name + s.description + s.sectors.join(' ')).toLowerCase().includes(q)
+    );
+    renderCardList('schemes-list', filtered.length ? filtered : allSchemes, 'scheme');
+  }
+
+  /* ── Courses ─────────────────────────────────────────────────────────── */
+  async function loadCourses() {
+    try {
+      const res  = await fetch(API_BASE + '/api/courses');
+      const data = await res.json();
+      allCourses = data.courses;
+    } catch {
+      allCourses = FALLBACK_COURSES;
+    }
+    renderCardList('courses-list', allCourses, 'course');
+  }
+
+  function searchCourses() {
+    const q = document.getElementById('courses-search').value.toLowerCase();
+    const filtered = allCourses.filter(c =>
+      (c.title + c.skills.join(' ') + c.career_paths.join(' ')).toLowerCase().includes(q)
+    );
+    renderCardList('courses-list', filtered.length ? filtered : allCourses, 'course');
+  }
+
+  /* ── Careers ─────────────────────────────────────────────────────────── */
+  async function loadCareers() {
+    try {
+      const res  = await fetch(API_BASE + '/api/careers');
+      const data = await res.json();
+      allCareers = data.careers;
+    } catch {
+      allCareers = FALLBACK_CAREERS;
+    }
+    renderCardList('careers-list', allCareers, 'career');
+  }
+
+  /* ── Generic card renderer ───────────────────────────────────────────── */
+  function renderCardList(containerId, items, type) {
+    const container = document.getElementById(containerId);
+    if (!container) return;
+    if (!items || items.length === 0) {
+      container.innerHTML = '<p style="color:var(--muted);font-size:.85rem;">No items found.</p>';
+      return;
+    }
+
+    let html = '';
+    items.forEach(item => {
+      if (type === 'scheme') {
+        html += `<div class="item-card">
+          <h4>${item.name}</h4>
+          <div class="meta">${item.ministry} · ${item.cost}</div>
+          <p>${item.description}</p>
+          <p><strong>Eligibility:</strong> ${item.eligibility}</p>
+          <p><strong>Duration:</strong> ${item.duration}</p>
+          <p><strong>How to Apply:</strong> ${item.how_to_apply}</p>
+          <div class="tag-row">${(item.sectors||[]).map(s => `<span class="tag">${s}</span>`).join('')}</div>
+        </div>`;
+      } else if (type === 'course') {
+        html += `<div class="item-card">
+          <h4>${item.title}</h4>
+          <div class="meta">${item.platform} · ${item.language}</div>
+          <p><strong>Cost:</strong> ${item.cost} &nbsp;·&nbsp; <strong>Duration:</strong> ${item.duration}</p>
+          <p><strong>Mobile Friendly:</strong> ${item.mobile_friendly ? '✅ Yes' : '⚠️ Desktop preferred'}</p>
+          <div class="tag-row">${(item.skills||[]).map(s => `<span class="tag">${s}</span>`).join('')}</div>
+          <p style="margin-top:8px;"><strong>Career paths:</strong> ${(item.career_paths||[]).join(', ')}</p>
+          <a href="${item.url}" target="_blank" rel="noopener">View Course →</a>
+        </div>`;
+      } else if (type === 'career') {
+        const rel = item.rural_relevance || '';
+        const relColor = rel.startsWith('Very') || rel.startsWith('Extremely') ? 'var(--accent)' : 'var(--accent2)';
+        html += `<div class="item-card">
+          <h4>${item.field}</h4>
+          <div class="meta">Rural Relevance: <strong style="color:${relColor}">${rel}</strong></div>
+          <p><strong>Job Roles:</strong> ${(item.roles||[]).join(', ')}</p>
+          <p><strong>Starting Salary:</strong> ${item.avg_starting_salary}</p>
+          <p><strong>Entry Qualification:</strong> ${item.entry_qualification}</p>
+          <p><strong>Time to Enter:</strong> ${item.time_to_entry}</p>
+          <p><strong>Local Opportunities:</strong> ${item.nearby_opportunities}</p>
+          <div class="tag-row">${(item.skills_needed||[]).map(s => `<span class="tag">${s}</span>`).join('')}</div>
+        </div>`;
+      }
+    });
+    container.innerHTML = html;
+  }
+
+  /* ── Fallback data (shown when backend is offline) ──────────────────── */
+  const FALLBACK_QUESTIONS = [
+    {
+      id: 'q1',
+      question: 'What activity do you enjoy most?',
+      options: {
+        A: 'Working on computers or mobile apps',
+        B: 'Helping sick or elderly people',
+        C: 'Farming, gardening, or working outdoors',
+        D: 'Building or repairing things',
+        E: 'Teaching or explaining things to others',
+      }
+    },
+    {
+      id: 'q2',
+      question: 'Which subject did you like most in school?',
+      options: {
+        A: 'Maths or Science',
+        B: 'Biology or Health',
+        C: 'Environment or Agriculture',
+        D: 'Commerce or Economics',
+        E: 'Arts or Crafts',
+      }
+    },
+    {
+      id: 'q3',
+      question: 'What type of work environment do you prefer?',
+      options: {
+        A: 'Sitting at a desk or computer',
+        B: 'Moving around, meeting people',
+        C: 'Outdoors in fields or open spaces',
+        D: 'At home or in my own shop',
+        E: 'In a school or hospital',
+      }
+    },
+    {
+      id: 'q4',
+      question: 'What is your main goal for working?',
+      options: {
+        A: 'Stable government job',
+        B: 'Start my own business',
+        C: 'Work from home remotely',
+        D: 'Serve my village or community',
+        E: 'Earn well as quickly as possible',
+      }
+    }
+  ];
+
+  const FALLBACK_SCHEMES = [
+    {
+      name: 'Pradhan Mantri Kaushal Vikas Yojana (PMKVY)',
+      ministry: 'Ministry of Skill Development & Entrepreneurship',
+      description: "India's flagship skill-certification scheme offering short-term training in 300+ job roles. Training is FREE and candidates earn a government-recognised certificate.",
+      eligibility: 'Youth aged 15-45 years.',
+      duration: '150-300 hours',
+      cost: 'Free',
+      sectors: ['IT', 'Healthcare', 'Agriculture', 'Construction'],
+      how_to_apply: 'Visit https://www.pmkvyofficial.org',
+    },
+    {
+      name: 'Deen Dayal Upadhyaya Grameen Kaushalya Yojana (DDU-GKY)',
+      ministry: 'Ministry of Rural Development',
+      description: 'Exclusively targets rural youth from poor families. Provides placement-linked skill training with assured placement. Covers food & lodging.',
+      eligibility: 'Rural youth aged 15-35 from poor households.',
+      duration: '3 months to 1 year',
+      cost: 'Completely free including food & lodging',
+      sectors: ['IT/ITeS', 'Construction', 'Retail', 'Healthcare'],
+      how_to_apply: 'Contact Block Development Office or visit https://ddugky.gov.in',
+    },
+    {
+      name: 'Skill India Digital Hub (SIDH)',
+      ministry: 'Ministry of Skill Development & Entrepreneurship',
+      description: 'Free online skill-development platform with 500+ courses. Mobile-friendly — accessible on basic smartphones. Available in multiple Indian languages.',
+      eligibility: 'Open to all Indian citizens.',
+      duration: 'Self-paced',
+      cost: 'Free',
+      sectors: ['Digital Skills', 'Finance', 'Agriculture', 'Coding'],
+      how_to_apply: 'Register free at https://skillindiadigital.gov.in',
+    },
+  ];
+
+  const FALLBACK_COURSES = [
+    {
+      title: 'Digital Marketing Fundamentals',
+      platform: 'Google Digital Garage',
+      url: 'https://learndigital.withgoogle.com/digitalgarage',
+      cost: 'Free with certificate',
+      duration: '40 hours',
+      skills: ['SEO', 'social media', 'email marketing'],
+      career_paths: ['Digital Marketer', 'Social Media Manager'],
+      language: 'English, Hindi',
+      mobile_friendly: true,
+    },
+    {
+      title: 'Sustainable Agriculture',
+      platform: 'SWAYAM (ICAR)',
+      url: 'https://swayam.gov.in',
+      cost: 'Free',
+      duration: '12 weeks',
+      skills: ['Organic farming', 'soil health', 'irrigation'],
+      career_paths: ['Progressive Farmer', 'Agri-entrepreneur'],
+      language: 'Hindi, English',
+      mobile_friendly: true,
+    },
+    {
+      title: 'Financial Literacy & Banking Basics',
+      platform: 'RBI Kehta Hai',
+      url: 'https://www.rbi.org.in/financialeducation/',
+      cost: 'Free',
+      duration: 'Self-paced',
+      skills: ['Banking', 'savings', 'digital payments'],
+      career_paths: ['Bank Mitra', 'CSC Operator'],
+      language: '12 languages including Hindi',
+      mobile_friendly: true,
+    },
+  ];
+
+  const FALLBACK_CAREERS = [
+    {
+      field: 'Information Technology',
+      roles: ['Software Developer', 'IT Support', 'BPO Agent'],
+      entry_qualification: '10th pass; basic computer literacy',
+      skills_needed: ['Computer skills', 'typing', 'internet'],
+      avg_starting_salary: '₹8,000 – ₹15,000/month',
+      growth: 'High — remote work opportunities',
+      rural_relevance: 'Very High — internet is the only requirement',
+      time_to_entry: '3-12 months',
+      nearby_opportunities: 'BPO centres, CSC, freelancing online',
+    },
+    {
+      field: 'Agriculture & Agri-business',
+      roles: ['Progressive Farmer', 'Agri-entrepreneur', 'FPO Member'],
+      entry_qualification: 'Any; agriculture diploma preferred',
+      skills_needed: ['Farming techniques', 'market linkage', 'digital payments'],
+      avg_starting_salary: '₹10,000 – ₹25,000/month',
+      growth: 'Good — government support through FPOs and PM-KISAN',
+      rural_relevance: 'Extremely High',
+      time_to_entry: 'Immediate with upskilling',
+      nearby_opportunities: 'FPOs, Krishi Vigyan Kendras, NABARD cooperatives',
+    },
+  ];
+
+  /* ── Init ────────────────────────────────────────────────────────────── */
+  // Pre-load assessment questions on page load
+  loadAssessment();
+</script>
+
+</body>
+</html>
